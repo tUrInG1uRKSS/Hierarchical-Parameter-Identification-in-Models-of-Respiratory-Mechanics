@@ -50,22 +50,22 @@ The project utilizes two primary models of respiratory mechanics:
 
 ### 1. First Order Model (FOM)
 
-A simple series arrangement of a Resistor () and Capacitor ().
+A simple series arrangement of a Resistor ($$R$$) and Capacitor ($$C$$).
 
-* **Equation:** 
+* **Equation:** $$p_{aw} = p_C + R\dot{V}$$
 * Used in the **Hierarchical Approach** to get a rough estimate of the system's elasticity and resistance using Linear Regression.
 
 ### 2. Viscoelastic Model (VEM)
 
 An extension of the FOM that accounts for tissue viscoelasticity.
 
-* **Parameters:**
-* : Airway resistance.
-* : Static compliance (elasticity).
-* : Viscoelastic tissue properties.
+**Parameters:**
+* $$R_1$$: Airway resistance.
+* $$C_1$$: Static compliance (elasticity).
+* $$R_2, C_2$$: Viscoelastic tissue properties.
 
 
-* **Dynamics:** Modeled using a system of differential equations solved via `ode45`.
+**Dynamics:** Modeled using a system of differential equations solved via `ode45`.
 
 ---
 
@@ -91,19 +91,19 @@ Open `DA_forN.m` to test the brute-force optimization method.
 
 Open `HA_forN.m` to test the multi-step identification.
 
-1. The script first performs **Linear Regression** on the flow phase () to find  and .
-2. It then performs **Log-Linear Regression** on the zero-flow phase () to find  (time constant).
-3. Finally, it runs `fminsearch` using these derived values as the start point.
+1. TThe script first performs Linear Regression on the flow phase ($$t \leq 1s$$) to find $$R$$ and $$C$$.
+2. It then performs Log-Linear Regression on the zero-flow phase ($$t > 1s$$) to find $$\tau$$ (time constant).
+3. Finally, it runs fminsearch using these derived values as the start point.
 4. Run the script to observe the improved Hit Rate compared to the Direct Approach.
 
 ### 4. Visualizing Results
 
-Run `generate_fig3.m` to visualize the comparative analysis. This will plot the Hit Rate against the variation in initial guess ranges (), demonstrating the stability of the Hierarchical Approach.
+Run generate_fig3.m to visualize the comparative analysis. This will plot the Hit Rate against the variation in initial guess ranges ($$n_{DA}$$), demonstrating the stability of the Hierarchical Approach.
 
 ---
 
 ## 📊 Key Results
 
-* **Direct Approach:** Performance degrades significantly as the initial guesses move further from the true values. For wide ranges of random initial guesses (), the hit rate drops near 0%.
+* **Direct Approach:** Performance degrades significantly as the initial guesses move further from the true values. For wide ranges of random initial guesses ($$n_{DA} > 4$$), the hit rate drops near 0%.
 * **Hierarchical Approach:** Maintains a very high hit rate (near 100%) even when initial knowledge of the parameters is poor, because the linear regression steps provide a "good enough" starting point for the non-linear solver.
 * **Clinical Relevance:** When applied to clinical patient data, the Hierarchical Approach yielded lower Sum of Squared Errors (SSE) and more consistent parameter estimation compared to the Direct Approach.
